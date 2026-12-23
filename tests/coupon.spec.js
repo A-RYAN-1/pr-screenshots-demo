@@ -13,7 +13,7 @@ for (const c of cases) {
     await expect(page.getByText('Pay now'))
       .toBeInViewport({ ratio: 1 });
 
-    const size = info.project.name;
-    await page.screenshot({ path: `shots/${c.name}-${size}.png` });
+    const path = `shots/${c.name}-${info.project.name}.png`;
+    await page.screenshot({ path });
   });
 }
