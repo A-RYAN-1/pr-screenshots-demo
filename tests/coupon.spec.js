@@ -10,7 +10,8 @@ for (const c of cases) {
     await page.getByRole('button', { name: 'Apply' }).click();
 
     await expect(page.getByRole('status')).toContainText(c.shows);
-    await expect(page.getByText('Pay now')).toBeVisible();
+    await expect(page.getByText('Pay now'))
+      .toBeInViewport({ ratio: 1 });
 
     if (process.env.SHOTS !== 'off') {
       const file = `shots/${c.name}-${info.project.name}.png`;
