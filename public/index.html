@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 16px/1.5 system-ui, sans-serif; background: #f3f4f7; color: #1c2230; height: 100vh; overflow: hidden; }
+  header { background: #fff; border-bottom: 1px solid #e3e6ec; padding: 16px 24px; font-weight: 700; font-size: 18px; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px; display: grid; gap: 16px; }
+  .card { background: #fff; border: 1px solid #e3e6ec; border-radius: 14px; padding: 18px; }
+  .item { display: flex; align-items: center; gap: 14px; }
+  .thumb { width: 52px; height: 52px; border-radius: 10px; background: #ffe3c2; flex: none; display: grid; place-items: center; }
+  .thumb svg { width: 30px; height: 30px; }
+  .item small { color: #667085; display: block; }
+  .item b { margin-left: auto; }
+  form { display: flex; gap: 10px; margin-top: 8px; }
+  input { flex: 1; min-width: 0; font: inherit; padding: 11px 13px; border: 1px solid #c9ced8; border-radius: 10px; }
+  button { font: inherit; font-weight: 650; border: 0; border-radius: 10px; padding: 11px 20px; cursor: pointer; }
+  form button { background: #e8edff; color: #2743c4; }
+  .line { display: flex; justify-content: space-between; padding: 5px 0; }
+  .line.total { border-top: 1px solid #e3e6ec; margin-top: 8px; padding-top: 12px; font-weight: 700; font-size: 18px; }
+  footer { position: fixed; inset: auto 0 0 0; background: #fff; border-top: 1px solid #e3e6ec; padding: 14px 20px; }
+  .bar { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 16px; }
+  #message { flex: 1 0 auto; white-space: nowrap; font-weight: 600; color: #667085; }
+  #message.good { color: #0a7d45; }
+  #message.bad { color: #c22b2b; }
+  .pay { flex: none; background: #2743c4; color: #fff; }
+</style>
+<header>Checkout</header>
+<main>
+  <section class="card item">
+    <span class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="#b45f06" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 2.5v2M12 2.5v2"/></svg></span>
+    <span>Steel filter coffee set<small>Qty 1</small></span><b>₹1,000</b>
+  </section>
+  <section class="card">
+    <label for="code">Coupon code</label>
+    <form><input id="code" autocomplete="off" placeholder="Enter code"><button>Apply</button></form>
+  </section>
+  <section class="card">
+    <div class="line"><span>Items</span><span>₹1,000</span></div>
+    <div class="line"><span>Delivery</span><span>Free</span></div>
+    <div class="line total"><span>To pay</span><span id="total">₹1,000</span></div>
+  </section>
+</main>
+<footer><div class="bar"><span id="message" role="status"></span><button class="pay">Pay now</button></div></footer>
+<script>
+  const $ = (s) => document.querySelector(s);
+  const say = (text, tone = '') => { $('#message').textContent = text; $('#message').className = tone; };
+  $('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    say('Checking...');
+    try {
+      const res = await fetch('/api/coupon?code=' + encodeURIComponent($('#code').value.trim()));
+      if (!res.ok) throw new Error(res.status);
+      const data = await res.json();
+      say(data.message, data.ok ? 'good' : 'bad');
+      if (data.ok) $('#total').textContent = '₹' + data.total;
+    } catch {
+      say('Try again in a minute', 'bad');
+    }
+  });
+</script>
+</html>
